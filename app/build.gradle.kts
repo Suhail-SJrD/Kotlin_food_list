@@ -39,6 +39,11 @@ android {
 
 dependencies {
 
+    val nav_version = "2.9.8"
+
+    // Jetpack Compose Integration
+    implementation ("androidx.navigation:navigation-compose:$nav_version")
+
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
     implementation("io.coil-kt:coil-compose:2.4.0")
 

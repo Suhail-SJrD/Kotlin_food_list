@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.myrecipyapp.ui.theme.MyRecipyAppTheme
 
@@ -34,14 +38,35 @@ class MainActivity : ComponentActivity() {
         setContent {
 //            val viewModel: CategoriesDataFetchViewModal = viewModel()
 //            Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            ShowAUi()
+            App()
 //            }
         }
     }
 }
 
 @Composable
-fun ShowAUi() {
+fun App() {
+    val navController = rememberNavController()
+
+    val navHostFragment = rememberNavController()
+    NavHost(navController = navController, startDestination = "showUi") {
+
+        composable("showUi") {
+            ShowAUi {
+                navController.navigate("second")
+            }
+        }
+        composable("second") {
+            secondUi {
+                navController.navigate("showUi")
+            }
+        }
+
+    }
+}
+
+@Composable
+fun ShowAUi(navigteToFirstScreen: () -> Unit) {
     val viewModel: CategoriesDataFetchViewModal = viewModel()
 
     val response = viewModel.fetchData.value?.categories ?: emptyList()
@@ -63,6 +88,9 @@ fun ShowAUi() {
                     color = Color.DarkGray,
                     style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 5.em)
                 )
+                Button(onClick = { navigteToFirstScreen() }) {
+                    Text(text = "click Me")
+                }
             }
         }
     }
