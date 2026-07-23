@@ -1,5 +1,8 @@
 package com.example.myrecipyapp
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Categories (
     val idCategory : String,
     val strCategory : String,
@@ -7,6 +10,7 @@ data class Categories (
     val strCategoryDescription : String
 )
 
+@Serializable
 data class CategoriesList(val categories: List<Categories>)
 
 //"idCategory": "1",

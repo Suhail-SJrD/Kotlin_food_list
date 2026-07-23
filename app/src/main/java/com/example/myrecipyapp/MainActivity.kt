@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +29,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.myrecipyapp.ui.theme.MyRecipyAppTheme
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,16 +50,18 @@ class MainActivity : ComponentActivity() {
 fun App() {
     val navController = rememberNavController()
 
-    val navHostFragment = rememberNavController()
     NavHost(navController = navController, startDestination = "showUi") {
 
         composable("showUi") {
-            ShowAUi {
-                navController.navigate("second")
+            ShowAUi { category ->
+                val categoryJson = Json.encodeToString(category)
+                navController.navigate("second/${android.net.Uri.encode(categoryJson)}")
             }
         }
-        composable("second") {
-            secondUi {
+        composable("second/{category}") {
+            val categoryJson = it.arguments?.getString("category")
+            val category = categoryJson?.let { it1 -> Json.decodeFromString<Categories>(it1) }
+            secondUi(category = category) {
                 navController.navigate("showUi")
             }
         }
@@ -66,7 +70,7 @@ fun App() {
 }
 
 @Composable
-fun ShowAUi(navigteToFirstScreen: () -> Unit) {
+fun ShowAUi(navigateToSecondScreen: (Categories) -> Unit) {
     val viewModel: CategoriesDataFetchViewModal = viewModel()
 
     val response = viewModel.fetchData.value?.categories ?: emptyList()
@@ -77,7 +81,7 @@ fun ShowAUi(navigteToFirstScreen: () -> Unit) {
 
     LazyVerticalGrid(GridCells.Fixed(2)) {
         items(response) { data ->
-            Column() {
+            Column {
                 Image(
                     painter = rememberAsyncImagePainter(data.strCategoryThumb),
                     contentDescription = null,
@@ -88,7 +92,9 @@ fun ShowAUi(navigteToFirstScreen: () -> Unit) {
                     color = Color.DarkGray,
                     style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 5.em)
                 )
-                Button(onClick = { navigteToFirstScreen() }) {
+                Button(onClick = {
+                    navigateToSecondScreen(data)
+                }) {
                     Text(text = "click Me")
                 }
             }
